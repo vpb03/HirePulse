@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="HirePulse.API/HirePulse.API.csproj" />
+  <Project Path="HirePulse.Core/HirePulse.Core.csproj" />
+  <Project Path="HirePulse.Infrastructure/HirePulse.Infrastructure.csproj" />
+  <Project Path="HirePulse.Tests/HirePulse.Tests.csproj" />
+</Solution>

@@ -1,0 +1,6 @@
+@HirePulse.API_HostAddress = http://localhost:5220
+
+GET {{HirePulse.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
