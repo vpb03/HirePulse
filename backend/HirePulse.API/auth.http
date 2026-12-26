@@ -1,0 +1,26 @@
+@baseUrl = http://localhost:5220
+
+### 1. Register a user
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Test Recruiter",
+  "email": "recruiter@hirepulse.dev",
+  "password": "Password123!",
+  "role": 1
+}
+
+### 2. Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "recruiter@hirepulse.dev",
+  "password": "Password123!"
+}
+
+### 3. Check current user (paste the token from login above)
+### 3. Check current user
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZW1haWwiOiJyZWNydWl0ZXJAaGlyZXB1bHNlLmRldiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWVpZGVudGlmaWVyIjoiMSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJUZXN0IFJlY3J1aXRlciIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IkNhbmRpZGF0ZSIsImV4cCI6MTc5ODI5NjY4OSwiaXNzIjoiSGlyZVB1bHNlLkFQSSIsImF1ZCI6IkhpcmVQdWxzZS5DbGllbnQifQ.87r9Gd3yyoPbi8skIakjHg34AfdkxoaVQ_gLyp0vlvg
