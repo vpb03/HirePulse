@@ -1,0 +1,53 @@
+@baseUrl = http://localhost:5220
+@candidateToken = PASTE_CANDIDATE_TOKEN_HERE
+@recruiterToken = PASTE_RECRUITER_TOKEN_HERE
+
+### 1. Login as Recruiter
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "lead.recruiter@hirepulse.dev",
+  "password": "Password123!"
+}
+
+### 2. Login as existing Candidate
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "candidate1@hirepulse.dev",
+  "password": "Password123!"
+}
+### 3. Apply to Job #3 (Candidate) -> expect 201 Created (re-run -> expect 409 Conflict)
+POST {{baseUrl}}/api/applications
+Authorization: Bearer {{candidateToken}}
+Content-Type: application/json
+
+{
+  "jobPostingId": 3,
+  "resumeUrl": "https://example.com/resumes/candidate1.pdf",
+  "notes": "Strong .NET 10 and EF Core background."
+}
+
+### 4. View my applications (Candidate) -> expect 200 OK
+GET {{baseUrl}}/api/applications/my
+Authorization: Bearer {{candidateToken}}
+
+### 5. View applications for Job #3 (Recruiter/Owner) -> expect 200 OK
+GET {{baseUrl}}/api/applications/job/3
+Authorization: Bearer {{recruiterToken}}
+
+### 6. Update status (Recruiter/Owner) -> expect 200 OK
+PATCH {{baseUrl}}/api/applications/1/status
+Authorization: Bearer {{recruiterToken}}
+Content-Type: application/json
+
+{
+  "status": 2,
+  "notes": "Shortlisted for technical screen."
+}
+
+### 7. Withdraw application (Candidate - only works while Status == Applied)
+DELETE {{baseUrl}}/api/applications/1
+Authorization: Bearer {{candidateToken}}

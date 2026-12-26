@@ -1,0 +1,52 @@
+@baseUrl = http://localhost:5220
+@recruiterToken = PASTE_RECRUITER_TOKEN_HERE
+
+### 1. Login as existing Recruiter (role = 2)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "lead.recruiter@hirepulse.dev",
+  "password": "Password123!"
+}
+
+### 2. Create a Job Posting (Recruiter+)
+POST {{baseUrl}}/api/jobs
+Authorization: Bearer {{recruiterToken}}
+Content-Type: application/json
+
+{
+  "title": "Senior .NET Backend Engineer",
+  "department": "Engineering",
+  "location": "Colombo (Hybrid)",
+  "description": "Build and scale APIs for the HirePulse platform.",
+  "requiredSkills": ["C#", ".NET 10", "EF Core", "SQL"],
+  "isPublished": true
+}
+
+### 3. List all published jobs (public)
+GET {{baseUrl}}/api/jobs
+
+### 4. Filter jobs by search/department
+GET {{baseUrl}}/api/jobs?search=backend&department=Engineering
+
+### 5. Get job by ID
+GET {{baseUrl}}/api/jobs/5
+
+### 6. Update job by ID
+PUT {{baseUrl}}/api/jobs/5
+Authorization: Bearer {{recruiterToken}}
+Content-Type: application/json
+
+{
+  "title": "Senior .NET Backend Engineer (Updated)",
+  "department": "Engineering",
+  "location": "Remote",
+  "description": "Build and scale APIs for the HirePulse platform.",
+  "requiredSkills": ["C#", ".NET 10", "EF Core", "PostgreSQL"],
+  "isPublished": true
+}
+
+### 7. Delete job by ID
+DELETE {{baseUrl}}/api/jobs/5
+Authorization: Bearer {{recruiterToken}}
