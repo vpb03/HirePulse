@@ -24,7 +24,7 @@ public class ApplicationsController : ControllerBase
 	// POST: api/applications
 	[HttpPost]
 	[Authorize(Roles = "Candidate,Admin")]
-	public async Task<ActionResult<ApplicationResponse>> Create([FromBody] CreateApplicationRequest request)
+	public async Task<ActionResult<CandidateApplicationResponse>> Create([FromBody] CreateApplicationRequest request)
 	{
 		var currentUserId = GetCurrentUserId();
 		if (currentUserId is null)
@@ -51,7 +51,7 @@ public class ApplicationsController : ControllerBase
 			JobPostingId = request.JobPostingId,
 			CandidateId = currentUserId.Value,
 			ResumeUrl = request.ResumeUrl.Trim(),
-			Notes = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim(),
+			CoverNote = string.IsNullOrWhiteSpace(request.CoverNote) ? null : request.CoverNote.Trim(),
 			Status = ApplicationStatus.Applied
 		};
 
@@ -61,12 +61,12 @@ public class ApplicationsController : ControllerBase
 		await _db.Entry(application).Reference(a => a.JobPosting).LoadAsync();
 		await _db.Entry(application).Reference(a => a.Candidate).LoadAsync();
 
-		return CreatedAtAction(nameof(GetById), new { id = application.Id }, MapToResponse(application));
+		return CreatedAtAction(nameof(GetById), new { id = application.Id }, MapToCandidateResponse(application));
 	}
 
 	// GET: api/applications/my
 	[HttpGet("my")]
-	public async Task<ActionResult<List<ApplicationResponse>>> GetMine()
+	public async Task<ActionResult<List<CandidateApplicationResponse>>> GetMine()
 	{
 		var currentUserId = GetCurrentUserId();
 		if (currentUserId is null)
@@ -80,7 +80,7 @@ public class ApplicationsController : ControllerBase
 			.OrderByDescending(a => a.Id)
 			.ToListAsync();
 
-		return Ok(applications.Select(MapToResponse).ToList());
+		return Ok(applications.Select(MapToCandidateResponse).ToList());
 	}
 
 	// GET: api/applications/job/{jobPostingId}
@@ -115,7 +115,7 @@ public class ApplicationsController : ControllerBase
 
 	// GET: api/applications/{id}
 	[HttpGet("{id:int}")]
-	public async Task<ActionResult<ApplicationResponse>> GetById(int id)
+	public async Task<ActionResult<object>> GetById(int id)
 	{
 		var currentUserId = GetCurrentUserId();
 		if (currentUserId is null)
@@ -136,7 +136,10 @@ public class ApplicationsController : ControllerBase
 		if (!isOwner && !canManage)
 			return Forbid();
 
-		return Ok(MapToResponse(application));
+		if (canManage)
+			return Ok(MapToResponse(application));
+
+		return Ok(MapToCandidateResponse(application));
 	}
 
 	// PATCH: api/applications/{id}/status
@@ -185,13 +188,22 @@ public class ApplicationsController : ControllerBase
 			return NotFound(new { message = "Application not found." });
 
 		var isAdmin = User.IsInRole(UserRole.Admin.ToString());
-		var canWithdraw = application.CandidateId == currentUserId.Value
-			&& application.Status == ApplicationStatus.Applied;
+		var isOwner = application.CandidateId == currentUserId.Value;
+		var canWithdraw = isOwner && application.Status == ApplicationStatus.Applied;
 
-		if (!isAdmin && !canWithdraw)
+		if (isAdmin && !isOwner)
+		{
+			_db.Applications.Remove(application);
+		}
+		else if (canWithdraw)
+		{
+			application.Status = ApplicationStatus.Withdrawn;
+		}
+		else
+		{
 			return Forbid();
+		}
 
-		_db.Applications.Remove(application);
 		await _db.SaveChangesAsync();
 
 		return NoContent();
@@ -211,6 +223,17 @@ public class ApplicationsController : ControllerBase
 		return job.RecruiterId == currentUserId || job.HiringManagerId == currentUserId;
 	}
 
+	private static CandidateApplicationResponse MapToCandidateResponse(Application a) => new(
+		Id: a.Id,
+		JobPostingId: a.JobPostingId,
+		JobTitle: a.JobPosting?.Title ?? string.Empty,
+		Department: a.JobPosting?.Department ?? string.Empty,
+		ResumeUrl: a.ResumeUrl,
+		Status: a.Status,
+		CoverNote: a.CoverNote,
+		CreatedAtUtc: a.CreatedAtUtc
+	);
+
 	private static ApplicationResponse MapToResponse(Application a) => new(
 		Id: a.Id,
 		JobPostingId: a.JobPostingId,
@@ -221,6 +244,7 @@ public class ApplicationsController : ControllerBase
 		CandidateEmail: a.Candidate?.Email ?? string.Empty,
 		ResumeUrl: a.ResumeUrl,
 		Status: a.Status,
+		CoverNote: a.CoverNote,
 		AiMatchScore: a.AiMatchScore,
 		AiSummary: a.AiSummary,
 		Notes: a.Notes,

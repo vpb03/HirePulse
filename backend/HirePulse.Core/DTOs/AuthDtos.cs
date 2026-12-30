@@ -1,13 +1,14 @@
 ﻿using HirePulse.Core.Enums;
 
+using System.ComponentModel.DataAnnotations;
+
 namespace HirePulse.Core.DTOs;
 
 public record RegisterRequest(
-	string FullName,
-	string Email,
-	string Password,
-	UserRole Role = UserRole.Candidate
-);
+	[Required, MaxLength(100)] string FullName,
+	[Required, EmailAddress] string Email,
+	[Required, MinLength(12), MaxLength(128)] string Password);
+
 
 public record LoginRequest(
 	string Email,
