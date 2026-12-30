@@ -15,4 +15,5 @@ public class Application : BaseEntity
 	public double? AiMatchScore { get; set; }
 	public string? AiSummary { get; set; }
 	public string? Notes { get; set; }
+	public string? CoverNote { get; set; }
 }

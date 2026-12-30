@@ -6,6 +6,7 @@ using HirePulse.Infrastructure.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using HirePulse.Core.Enums;
 
 namespace HirePulse.API.Controllers;
 
@@ -27,7 +28,7 @@ public class AuthController(AppDbContext db, JwtTokenService jwtTokenService) : 
 			FullName = request.FullName.Trim(),
 			Email = email,
 			PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
-			Role = request.Role,
+			Role = UserRole.Candidate,
 			IsActive = true
 		};
 

@@ -36,10 +36,22 @@ public class JobsController : ControllerBase
 			.Include(j => j.Applications)
 			.AsQueryable();
 
-		// Anonymous users and Candidates only see published jobs
-		if (!IsStaffUser())
+		var currentUserId = GetCurrentUserId();
+		var isAdmin = User.Identity?.IsAuthenticated == true && User.IsInRole(UserRole.Admin.ToString());
+
+		if (!isAdmin)
 		{
-			query = query.Where(j => j.IsPublished);
+			if (IsStaffUser() && currentUserId.HasValue)
+			{
+				query = query.Where(j =>
+					j.IsPublished ||
+					j.RecruiterId == currentUserId.Value ||
+					j.HiringManagerId == currentUserId.Value);
+			}
+			else
+			{
+				query = query.Where(j => j.IsPublished);
+			}
 		}
 
 		if (!string.IsNullOrWhiteSpace(search))
@@ -82,8 +94,12 @@ public class JobsController : ControllerBase
 		if (job is null)
 			return NotFound(new { message = "Job posting not found." });
 
-		if (!job.IsPublished && !IsStaffUser())
-			return NotFound(new { message = "Job posting not found." });
+		if (!job.IsPublished)
+		{
+			var currentUserId = GetCurrentUserId();
+			if (!currentUserId.HasValue || !CanManageJob(job, currentUserId.Value))
+				return NotFound(new { message = "Job posting not found." });
+		}
 
 		return Ok(MapToResponse(job));
 	}

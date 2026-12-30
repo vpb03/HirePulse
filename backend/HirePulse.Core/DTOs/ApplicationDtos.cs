@@ -5,12 +5,23 @@ namespace HirePulse.Core.DTOs;
 public record CreateApplicationRequest(
 	int JobPostingId,
 	string ResumeUrl,
-	string? Notes
+	string? CoverNote
 );
 
 public record UpdateApplicationStatusRequest(
 	ApplicationStatus Status,
 	string? Notes
+);
+
+public record CandidateApplicationResponse(
+	int Id,
+	int JobPostingId,
+	string JobTitle,
+	string Department,
+	string ResumeUrl,
+	ApplicationStatus Status,
+	string? CoverNote,
+	DateTime CreatedAtUtc
 );
 
 public record ApplicationResponse(
@@ -23,6 +34,7 @@ public record ApplicationResponse(
 	string CandidateEmail,
 	string ResumeUrl,
 	ApplicationStatus Status,
+	string? CoverNote,
 	double? AiMatchScore,
 	string? AiSummary,
 	string? Notes,
