@@ -1,39 +1,39 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
-import { apiClient } from '../api/client';
-import type { AuthResponse, UserRole } from '../types';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { apiClient, setUnauthorizedHandler } from '../api/client';
+import type { AuthResponse } from '../types';
+import { AuthContext, type AuthUser } from './AuthContextValue';
 
-interface AuthUser {
-    userId: number;
-    fullName: string;
-    email: string;
-    role: UserRole;
+function readInitialUser(): AuthUser | null {
+    const savedUser = localStorage.getItem('hirepulse_user');
+    if (!savedUser) return null;
+    try {
+        return JSON.parse(savedUser) as AuthUser;
+    } catch {
+        return null;
+    }
 }
-
-interface AuthContextType {
-    user: AuthUser | null;
-    token: string | null;
-    isLoading: boolean;
-    login: (email: string, password: string) => Promise<void>;
-    register: (fullName: string, email: string, password: string) => Promise<void>;
-    logout: () => void;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-    const [user, setUser] = useState<AuthUser | null>(null);
-    const [token, setToken] = useState<string | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
+    const [token, setToken] = useState<string | null>(() =>
+        localStorage.getItem('hirepulse_token')
+    );
+    const [user, setUser] = useState<AuthUser | null>(readInitialUser);
+
+    const logout = useCallback(() => {
+        localStorage.removeItem('hirepulse_token');
+        localStorage.removeItem('hirepulse_user');
+        setToken(null);
+        setUser(null);
+    }, []);
 
     useEffect(() => {
-        const savedToken = localStorage.getItem('hirepulse_token');
-        const savedUser = localStorage.getItem('hirepulse_user');
-        if (savedToken && savedUser) {
-            setToken(savedToken);
-            setUser(JSON.parse(savedUser));
-        }
-        setIsLoading(false);
-    }, []);
+        setUnauthorizedHandler(() => {
+            logout();
+            if (window.location.pathname !== '/login') {
+                window.location.href = '/login';
+            }
+        });
+    }, [logout]);
 
     const persistAuth = (data: AuthResponse) => {
         const authUser: AuthUser = {
@@ -62,22 +62,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         persistAuth(data);
     };
 
-    const logout = () => {
-        localStorage.removeItem('hirepulse_token');
-        localStorage.removeItem('hirepulse_user');
-        setToken(null);
-        setUser(null);
-    };
-
     return (
-        <AuthContext.Provider value={{ user, token, isLoading, login, register, logout }}>
+        <AuthContext.Provider value={{ user, token, login, register, logout }}>
             {children}
         </AuthContext.Provider>
     );
-}
-
-export function useAuth() {
-    const ctx = useContext(AuthContext);
-    if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
-    return ctx;
 }

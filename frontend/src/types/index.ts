@@ -1,11 +1,11 @@
-export type UserRole = 'Admin' | 'Recruiter' | 'Candidate';
+export type UserRole = 'Admin' | 'Recruiter' | 'HiringManager' | 'Candidate';
 
 export type ApplicationStatus =
 	| 'Applied'
 	| 'Screening'
 	| 'Interview'
 	| 'Offer'
-	| 'Hired'
+	| 'Withdrawn'
 	| 'Rejected';
 
 export interface AuthResponse {
@@ -30,7 +30,8 @@ export interface JobPosting {
 	department: string;
 	location?: string;
 	description: string;
-	status: 'Draft' | 'Published' | 'Closed';
+	isPublished: boolean;
+	requiredSkills: string[];
 	createdAtUtc: string;
 }
 

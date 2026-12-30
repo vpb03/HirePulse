@@ -2,6 +2,12 @@ import axios from 'axios';
 
 const API_BASE_URL = 'http://localhost:5220/api';
 
+let onUnauthorized: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: () => void) {
+    onUnauthorized = handler;
+}
+
 export const apiClient = axios.create({
     baseURL: API_BASE_URL,
     headers: {
@@ -23,6 +29,11 @@ apiClient.interceptors.response.use(
         if (error.response?.status === 401) {
             localStorage.removeItem('hirepulse_token');
             localStorage.removeItem('hirepulse_user');
+            if (onUnauthorized) {
+                onUnauthorized();
+            } else if (window.location.pathname !== '/login') {
+                window.location.href = '/login';
+            }
         }
         return Promise.reject(error);
     }
