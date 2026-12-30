@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
     AlertCircle,
@@ -18,24 +18,21 @@ export function LandingPage() {
     const [jobs, setJobs] = useState<JobPosting[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
-
-    const loadJobs = useCallback(async () => {
-        setLoading(true);
-        setError(false);
-        try {
-            const res = await apiClient.get<JobPosting[]>('/Jobs');
-            setJobs(res.data.slice(0, 3));
-        } catch {
-            setError(true);
-            setJobs([]);
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
-        loadJobs();
-    }, [loadJobs]);
+        apiClient
+            .get<JobPosting[]>('/Jobs')
+            .then((res) => setJobs(res.data.slice(0, 3)))
+            .catch(() => setError(true))
+            .finally(() => setLoading(false));
+    }, [attempt]);
+
+    const retry = () => {
+        setLoading(true);
+        setError(false);
+        setAttempt((a) => a + 1);
+    };
 
     const featured = jobs[0];
 
@@ -181,7 +178,7 @@ export function LandingPage() {
                         </p>
                         <button
                             type="button"
-                            onClick={loadJobs}
+                            onClick={retry}
                             className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-xs ring-1 ring-slate-200 transition hover:bg-slate-50"
                         >
                             <RefreshCw className="h-3.5 w-3.5" />
